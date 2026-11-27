@@ -12,6 +12,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Application = System.Windows.Application;
 
@@ -90,7 +91,8 @@ namespace RetroBar
             
             RecalculateSize(false);
 
-            AllowsTransparency = mode == AppBarMode.AutoHide || (Application.Current.FindResource("AllowsTransparency") as bool? ?? false);
+            AllowsTransparency = mode == AppBarMode.AutoHide || AllowsGlass() || (Application.Current.FindResource("AllowsTransparency") as bool? ?? false);
+            ApplyGlassEffect();
 
             FlowDirection = Application.Current.FindResource("flow_direction") as FlowDirection? ?? FlowDirection.LeftToRight;
 
@@ -157,7 +159,7 @@ namespace RetroBar
         {
             if (e.PropertyName == nameof(Settings.Theme))
             {
-                bool newTransparency = AppBarMode == AppBarMode.AutoHide || (Application.Current.FindResource("AllowsTransparency") as bool? ?? false);
+                bool newTransparency = AppBarMode == AppBarMode.AutoHide || AllowsGlass() || (Application.Current.FindResource("AllowsTransparency") as bool? ?? false);
 
                 if (AllowsTransparency != newTransparency && Screen.Primary)
                 {
@@ -167,6 +169,7 @@ namespace RetroBar
                 }
 
                 SetBlur(AllowsBlur());
+                ApplyGlassEffect();
                 PeekDuringAutoHide();
                 RecalculateSize();
                 UpdateMaximizedWindowTimer();
@@ -218,11 +221,12 @@ namespace RetroBar
             }
             else if (e.PropertyName == nameof(Settings.AutoHide))
             {
-                bool newTransparency = Settings.Instance.AutoHide || (Application.Current.FindResource("AllowsTransparency") as bool? ?? false);
+                bool newTransparency = Settings.Instance.AutoHide || AllowsGlass() || (Application.Current.FindResource("AllowsTransparency") as bool? ?? false);
 
                 if (AllowsTransparency == newTransparency)
                 {
                     AppBarMode = Settings.Instance.AutoHide ? AppBarMode.AutoHide : AppBarMode.Normal;
+                    ApplyGlassEffect();
                 }
                 else if (Screen.Primary)
                 {
@@ -336,6 +340,7 @@ namespace RetroBar
 
             SetLayoutRounding();
             SetBlur(AllowsBlur());
+            ApplyGlassEffect();
             UpdateTrayPosition();
         }
             
@@ -672,8 +677,26 @@ namespace RetroBar
 
         private bool AllowsBlur()
         {
+            // Quando AllowsGlass está ativo, desativamos o blur para testar transparência pura
+            if (AllowsGlass()) return false;
+
             return Settings.Instance.AllowBlurBehind &&
                    (Application.Current.FindResource("AllowsTransparency") as bool? ?? false);
+        }
+
+        private bool AllowsGlass()
+        {
+            return Application.Current.TryFindResource("AllowsGlass") as bool? ?? false;
+        }
+
+        private void ApplyGlassEffect()
+        {
+            if (!AllowsGlass()) return;
+
+            // Torna a janela transparente para o blur do DWM funcionar.
+            // As bordas e o overlay de vidro são controlados no XAML do tema.
+            Background = Brushes.Transparent;
+            TaskbarContentControl?.SetValue(Control.BackgroundProperty, Brushes.Transparent);
         }
 
         #region Unlocked taskbar drag hook

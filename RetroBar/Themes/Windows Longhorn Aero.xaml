@@ -5,19 +5,20 @@
     <system:Double x:Key="TaskbarHeight">30</system:Double>
     <system:Double x:Key="TaskbarRowHeight">30</system:Double>
     <system:Boolean x:Key="AllowsTransparency">True</system:Boolean>
+    <system:Boolean x:Key="AllowsGlass">True</system:Boolean>
     <Thickness x:Key="TaskButtonMargin" Right="2" />
     <FontWeight x:Key="SetTimeMenuItemWeight">Normal</FontWeight>
 
     <LinearGradientBrush x:Key="TaskbarBackground"
                          StartPoint="0,0"
                          EndPoint="0,1">
-        <GradientStop Color="#61ffffff"
+        <GradientStop Color="#38ffffff"
                       Offset="0.0" />
-        <GradientStop Color="#7affffff"
+        <GradientStop Color="#45ffffff"
                       Offset="0.5" />
-        <GradientStop Color="#4fffffff"
+        <GradientStop Color="#2dffffff"
                       Offset="0.5" />
-        <GradientStop Color="#4fffffff"
+        <GradientStop Color="#2dffffff"
                       Offset="1.0" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="TaskbarBackgroundGlow"
@@ -25,7 +26,7 @@
                          EndPoint="1,0">
         <GradientStop Color="#00ffffff"
                       Offset="0.0" />
-        <GradientStop Color="#33ffffff"
+        <GradientStop Color="#22ffffff"
                       Offset="0.5" />
         <GradientStop Color="#00ffffff"
                       Offset="1.0" />
@@ -33,13 +34,13 @@
     <LinearGradientBrush x:Key="TaskbarVerticalBackground"
                          StartPoint="0,0"
                          EndPoint="1,0">
-        <GradientStop Color="#61ffffff"
+        <GradientStop Color="#38ffffff"
                       Offset="0.0" />
-        <GradientStop Color="#7affffff"
+        <GradientStop Color="#45ffffff"
                       Offset="0.5" />
-        <GradientStop Color="#4fffffff"
+        <GradientStop Color="#2dffffff"
                       Offset="0.5" />
-        <GradientStop Color="#4fffffff"
+        <GradientStop Color="#2dffffff"
                       Offset="1.0" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="TaskbarVerticalBackgroundGlow"
@@ -47,15 +48,20 @@
                          EndPoint="0,1">
         <GradientStop Color="#00ffffff"
                       Offset="0.0" />
-        <GradientStop Color="#33ffffff"
+        <GradientStop Color="#22ffffff"
                       Offset="0.5" />
         <GradientStop Color="#00ffffff"
                       Offset="1.0" />
     </LinearGradientBrush>
-    <SolidColorBrush x:Key="TaskbarTopBorder" Color="#80191e1e" />
-    <SolidColorBrush x:Key="TaskbarTopInnerBorder1" Color="#d6ffffff" />
-    <SolidColorBrush x:Key="TaskbarTopInnerBorder2" Color="#7dffffff" />
-    <SolidColorBrush x:Key="TaskbarBottomBorder" Color="#c7ffffff" />
+    <SolidColorBrush x:Key="TaskbarTopBorder" Color="#5affffff" />
+    <SolidColorBrush x:Key="TaskbarTopInnerBorder1" Color="#41ffffff" />
+    <SolidColorBrush x:Key="TaskbarTopInnerBorder2" Color="#2dffffff" />
+    <SolidColorBrush x:Key="TaskbarBottomBorder" Color="#38ffffff" />
+
+    <LinearGradientBrush x:Key="TaskbarTopShadow" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#36808080" Offset="0.0" />
+        <GradientStop Color="#00808080" Offset="1.0" />
+    </LinearGradientBrush>
 
     <SolidColorBrush x:Key="TrayToggleBorder" Color="#99000000" />
     <SolidColorBrush x:Key="TrayToggleInnerBorder" Color="#e6ffffff" />
@@ -419,26 +425,37 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
-                    <Border BorderThickness="0,1,0,0"
-                            BorderBrush="{DynamicResource TaskbarTopBorder}"
-                            x:Name="TaskbarTopBorder">
-                        <Border BorderThickness="0,1,0,0"
-                                BorderBrush="{DynamicResource TaskbarTopInnerBorder1}"
-                                x:Name="TaskbarTopInnerBorder1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="1" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0"
+                                BorderThickness="0,1,0,0"
+                                BorderBrush="{DynamicResource TaskbarTopShadow}"
+                                x:Name="TaskbarTopShadowBorder" />
+                        <Border Grid.Row="1"
+                                BorderThickness="0,1,0,0"
+                                BorderBrush="{DynamicResource TaskbarTopBorder}"
+                                x:Name="TaskbarTopBorder">
                             <Border BorderThickness="0,1,0,0"
-                                    BorderBrush="{DynamicResource TaskbarTopInnerBorder2}"
-                                    Background="{DynamicResource TaskbarBackgroundGlow}"
-                                    x:Name="TaskbarTopInnerBorder2">
-                                <Border BorderThickness="0,0,0,1"
-                                        BorderBrush="{DynamicResource TaskbarBottomBorder}"
-                                        Background="{DynamicResource TaskbarBackground}"
-                                        x:Name="TaskbarBottomBorder">
-                                    <ContentPresenter Margin="0,-3,0,-1"
-                                                      Name="Content" />
+                                    BorderBrush="{DynamicResource TaskbarTopInnerBorder1}"
+                                    x:Name="TaskbarTopInnerBorder1">
+                                <Border BorderThickness="0,1,0,0"
+                                        BorderBrush="{DynamicResource TaskbarTopInnerBorder2}"
+                                        Background="{DynamicResource TaskbarBackgroundGlow}"
+                                        x:Name="TaskbarTopInnerBorder2">
+                                    <Border BorderThickness="0,0,0,1"
+                                            BorderBrush="{DynamicResource TaskbarBottomBorder}"
+                                            Background="{DynamicResource TaskbarBackground}"
+                                            x:Name="TaskbarBottomBorder">
+                                        <ContentPresenter Margin="0,-3,0,-1"
+                                                          Name="Content" />
+                                    </Border>
                                 </Border>
                             </Border>
                         </Border>
-                    </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding Path=AppBarEdge, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType={x:Type Window}}}"
                                      Value="Left">
@@ -1832,15 +1849,15 @@
                                                   StrokeEndLineCap="Round"
                                                   StrokeStartLineCap="Round"
                                                   Width="8"
-                                                  Height="8"
-                                                  StrokeThickness="2"
+                                                  Height="7"
+                                                  StrokeThickness="4"
                                                   Data="M 0,0 l 6,6" />
                                             <Path Stroke="{TemplateBinding Foreground}"
                                                   StrokeEndLineCap="Round"
                                                   StrokeStartLineCap="Round"
                                                   Width="8"
                                                   Height="8"
-                                                  StrokeThickness="2"
+                                                  StrokeThickness="4"
                                                   Data="M 0,6 l 6,-6" />
                                         </Grid>
                                     </Border>
